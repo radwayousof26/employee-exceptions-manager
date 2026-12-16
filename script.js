@@ -98,7 +98,7 @@ function cardTemplate(person){
   const status=person.status;
   return `<article class="employee-card status-${status}" data-id="${escapeHTML(person.id)}">
     <div class="card-top">
-      <div class="identity"><div class="avatar" aria-hidden="true">♙</div><div><h3 class="employee-name">${escapeHTML(person.name)}</h3><p class="employee-subject">${escapeHTML(person.subject)}</p></div></div>
+      <div class="identity"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.4 2.7-5.2 6.5-5.2s6 1.8 6.5 5.2"/></svg></div><div><h3 class="employee-name">${escapeHTML(person.name)}</h3><p class="employee-subject">${escapeHTML(person.subject)}</p></div></div>
       <div class="identity-actions">
         <div class="order-controls"><button class="mini-btn" data-action="up" aria-label="تحريك لأعلى" title="تحريك لأعلى" ${idx===0?'disabled':''}>↑</button><button class="mini-btn" data-action="down" aria-label="تحريك لأسفل" title="تحريك لأسفل" ${idx===employees.length-1?'disabled':''}>↓</button></div>
         <button class="user-details-btn" type="button" data-action="details" aria-label="إظهار تفاصيل ${escapeHTML(person.name)}" aria-expanded="false" title="إظهار / إخفاء التفاصيل"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.4 2.7-5.2 6.5-5.2s6 1.8 6.5 5.2"/></svg></button>
