@@ -101,7 +101,7 @@ function cardTemplate(person){
       <div class="identity"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.4 2.7-5.2 6.5-5.2s6 1.8 6.5 5.2"/></svg></div><div><h3 class="employee-name">${escapeHTML(person.name)}</h3><p class="employee-subject">${escapeHTML(person.subject)}</p></div></div>
       <div class="identity-actions">
         <div class="order-controls"><button class="mini-btn" data-action="up" aria-label="تحريك لأعلى" title="تحريك لأعلى" ${idx===0?'disabled':''}>↑</button><button class="mini-btn" data-action="down" aria-label="تحريك لأسفل" title="تحريك لأسفل" ${idx===employees.length-1?'disabled':''}>↓</button></div>
-        <button class="user-details-btn" type="button" data-action="details" aria-label="إظهار تفاصيل ${escapeHTML(person.name)}" aria-expanded="false" title="إظهار / إخفاء التفاصيل"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.4 2.7-5.2 6.5-5.2s6 1.8 6.5 5.2"/></svg></button>
+        <button class="user-details-btn" type="button" data-action="details" aria-label="إظهار تفاصيل ${escapeHTML(person.name)}" aria-expanded="false" title="عرض التفاصيل">عرض</button>
       </div>
     </div>
     <div class="meta-row"><span class="meta-chip">${escapeHTML(person.contract)}</span><span class="meta-chip">المراحل: ${escapeHTML(person.stages)}</span></div>
@@ -119,7 +119,7 @@ function cardTemplate(person){
 }
 function showToast(message){const toast=$('#toast');toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600);}
 function setStatus(id,status){const person=employees.find(item=>item.id===id);if(!person)return;person.status=status;persist();render();showToast(`تم تحديث حالة طلب ${person.name} إلى: ${statusLabel(status)}`);}
-function toggleDetails(card,button){const panel=$('.details-panel',card);const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));button.setAttribute('aria-label',`${opening?'إخفاء':'إظهار'} تفاصيل ${$('.employee-name',card).textContent}`);}
+function toggleDetails(card,button){const panel=$('.details-panel',card);const opening=panel.hidden;panel.hidden=!opening;button.textContent=opening?'إخفاء':'عرض';button.title=opening?'إخفاء التفاصيل':'عرض التفاصيل';button.setAttribute('aria-expanded',String(opening));button.setAttribute('aria-label',`${opening?'إخفاء':'إظهار'} تفاصيل ${$('.employee-name',card).textContent}`);}
 function toggleManagement(){managementMode=!managementMode;document.body.classList.toggle('management-mode',managementMode);$('#managementToggle').innerHTML=managementMode?'✓ إنهاء الإدارة':'<span class="btn-icon">⚙</span> وضع الإدارة';$('#managementNote').hidden=!managementMode;render();showToast(managementMode?'تم تفعيل وضع الإدارة':'تم إنهاء وضع الإدارة');}
 function openEditor(person=null){
   editingId=person?person.id:null;
