@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d36">
-  <meta name="description" content="لوحة إدارة طلبات استثناءات الموظفين ومراجعتها واتخاذ القرارات وحفظ البيانات محليًا.">
+  <meta name="description" content="لوحة إدارة طلبات استثناءات الموظفين ومراجعتها واتخاذ القرارات وحفظ البيانات على قاعدة بيانات مشتركة.">
   <title>إدارة استثناءات الموظفين</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,14 +12,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
+  <section id="loginScreen" class="login-screen"><form id="loginForm" class="login-card"><div class="brand-mark" aria-hidden="true">⌑</div><p class="eyebrow">دخول آمن</p><h2>إدارة استثناءات الموظفين</h2><p>أدخل رمز الدخول الموحد لعرض البيانات.</p><label for="accessCode">رمز الدخول</label><input id="accessCode" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="64" placeholder="أدخل الرمز"><button id="loginButton" class="btn btn-primary" type="submit">دخول</button><p id="loginError" class="login-error" role="alert"></p></form></section>\n  <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5V8.8L12 4l8 4.8v10.7M8 19.5v-6h8v6M9 9h.01M15 9h.01M12 9h.01"/></svg></div>
         <div><p class="eyebrow">لوحة التحكم الإدارية</p><h1>إدارة استثناءات موظفي قسم الجودة</h1><p class="subtitle">متابعة الطلبات ومراجعة الحالات واتخاذ القرارات</p></div>
       </div>
       <div class="header-actions">
-        <span class="local-indicator"><i></i> حفظ محلي تلقائي</span>
+        <span class="local-indicator"><i></i> مزامنة مشتركة مباشرة</span>
         <button class="btn btn-outline" id="managementToggle" type="button"><span class="btn-icon">⚙</span> وضع الإدارة</button>
       </div>
     </header>
@@ -50,7 +50,7 @@
       <section class="backup-panel">
         <div class="backup-copy"><div class="backup-icon">⛨</div><div><h3>النسخ الاحتياطي وإدارة البيانات</h3><p>احتفظ بنسخة JSON من بياناتك لاستعادتها عند الحاجة.</p></div></div>
         <div class="backup-actions"><button class="btn btn-outline" id="exportBtn" type="button">⇩ تصدير JSON</button><button class="btn btn-outline" id="importBtn" type="button">⇧ استيراد نسخة</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
-        <p class="storage-warning"><strong>تنبيه:</strong> يتم حفظ البيانات في Local Storage على المتصفح والجهاز المستخدم فقط. لا تتم مزامنتها تلقائيًا بين الأجهزة أو المتصفحات المختلفة. استخدم التصدير والاستيراد لنقل نسخة احتياطية.</p>
+        <p class="storage-warning"><strong>حفظ مشترك:</strong> يتم حفظ كل التعديلات على قاعدة بيانات مشتركة وتظهر تلقائيًا لدى بقية المستخدمين.</p>
       </section>
     </main>
   </div>
