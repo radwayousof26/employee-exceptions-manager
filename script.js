@@ -148,7 +148,7 @@ grid.addEventListener('click',event=>{
   }
 });
 $('#managementToggle').addEventListener('click',toggleManagement);
-$('#addEmployeeBtn').addEventListener('click',()=>{if(managementMode)openEditor();});
+$('#addEmployeeBtn').addEventListener('click',()=>openEditor());
 $('#closeDialog').addEventListener('click',closeEditor);
 $('#cancelDialog').addEventListener('click',closeEditor);
 form.addEventListener('submit',event=>{
