@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d36">
+  <meta name="description" content="لوحة إدارة طلبات استثناءات الموظفين ومراجعتها واتخاذ القرارات وحفظ البيانات محليًا.">
+  <title>إدارة استثناءات الموظفين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5V8.8L12 4l8 4.8v10.7M8 19.5v-6h8v6M9 9h.01M15 9h.01M12 9h.01"/></svg></div>
+        <div><p class="eyebrow">لوحة التحكم الإدارية</p><h1>إدارة استثناءات الموظفين</h1><p class="subtitle">متابعة الطلبات ومراجعة الحالات واتخاذ القرارات</p></div>
+      </div>
+      <div class="header-actions">
+        <span class="local-indicator"><i></i> حفظ محلي تلقائي</span>
+        <button class="btn btn-outline" id="managementToggle" type="button"><span class="btn-icon">⚙</span> وضع الإدارة</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stats-grid" aria-label="إحصائيات الطلبات">
+        <article class="stat-card stat-total"><div class="stat-icon">▤</div><div><span>إجمالي الطلبات</span><strong id="totalCount">12</strong></div><small>كل الطلبات المسجلة</small></article>
+        <article class="stat-card stat-approved"><div class="stat-icon">✓</div><div><span>الطلبات المقبولة</span><strong id="approvedCount">0</strong></div><small>تمت الموافقة عليها</small></article>
+        <article class="stat-card stat-rejected"><div class="stat-icon">×</div><div><span>الطلبات المرفوضة</span><strong id="rejectedCount">0</strong></div><small>تم رفضها</small></article>
+        <article class="stat-card stat-pending"><div class="stat-icon">◷</div><div><span>قيد المراجعة</span><strong id="pendingCount">12</strong></div><small>تنتظر اتخاذ القرار</small></article>
+      </section>
+
+      <section class="toolbar-panel">
+        <div class="section-heading"><div><p class="eyebrow">سجل الطلبات</p><h2>طلبات الاستثناء</h2></div><div class="result-count" id="resultCount">عرض 12 من 12 طلبًا</div></div>
+        <div class="toolbar-controls">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="ابحث باسم الموظف أو المادة..." autocomplete="off"></label>
+          <select id="statusFilter" aria-label="تصفية حسب الحالة"><option value="all">جميع الطلبات</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option><option value="pending">قيد المراجعة</option></select>
+          <select id="contractFilter" aria-label="تصفية حسب نوع العقد"><option value="all">كل أنواع العقود</option><option value="Full Time">Full Time</option><option value="Part Time">Part Time</option></select>
+          <select id="subjectFilter" aria-label="تصفية حسب المادة"><option value="all">كل المواد</option></select>
+          <button class="btn btn-primary management-only" id="addEmployeeBtn" type="button">＋ إضافة موظف</button>
+        </div>
+        <div class="management-note" id="managementNote" hidden><span>✦</span> وضع الإدارة مفعّل — يمكنك تعديل بيانات الموظفين أو حذفهم أو تغيير ترتيب الكروت.</div>
+      </section>
+
+      <section id="employeeGrid" class="employee-grid" aria-live="polite" aria-label="كروت الموظفين"></section>
+      <div id="emptyState" class="empty-state" hidden><div>⌕</div><h3>لا توجد نتائج مطابقة</h3><p>جرّب تغيير كلمات البحث أو خيارات التصفية.</p><button class="btn btn-outline" id="clearFilters" type="button">إعادة ضبط البحث</button></div>
+
+      <section class="backup-panel">
+        <div class="backup-copy"><div class="backup-icon">⛨</div><div><h3>النسخ الاحتياطي وإدارة البيانات</h3><p>احتفظ بنسخة JSON من بياناتك لاستعادتها عند الحاجة.</p></div></div>
+        <div class="backup-actions"><button class="btn btn-outline" id="exportBtn" type="button">⇩ تصدير JSON</button><button class="btn btn-outline" id="importBtn" type="button">⇧ استيراد نسخة</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+        <p class="storage-warning"><strong>تنبيه:</strong> يتم حفظ البيانات في Local Storage على المتصفح والجهاز المستخدم فقط. لا تتم مزامنتها تلقائيًا بين الأجهزة أو المتصفحات المختلفة. استخدم التصدير والاستيراد لنقل نسخة احتياطية.</p>
+      </section>
+    </main>
+    <footer><span>إدارة استثناءات الموظفين</span><span>واجهة محلية قابلة للنشر على GitHub Pages</span></footer>
+  </div>
+
+  <dialog id="employeeDialog" class="editor-dialog">
+    <form id="employeeForm" method="dialog">
+      <div class="dialog-header"><div><p class="eyebrow">إدارة بيانات الطلب</p><h2 id="dialogTitle">تعديل بيانات الموظف</h2></div><button class="icon-btn" type="button" id="closeDialog" aria-label="إغلاق">×</button></div>
+      <div class="form-grid">
+        <label>اسم الموظف<input name="name" required maxlength="80"></label>
+        <label>المادة<input name="subject" required maxlength="80"></label>
+        <label>نوع العقد<select name="contract" required><option>Full Time</option><option>Part Time</option></select></label>
+        <label>المراحل<input name="stages" required></label>
+        <label class="full-field">الحالة / الوضع الحالي<textarea name="situation" rows="2"></textarea></label>
+        <label class="full-field">الإذن المطلوب<textarea name="request" rows="3" required></textarea></label>
+        <label class="full-field">موعد / ساعات الشيفت<textarea name="shift" rows="3" required></textarea></label>
+        <label class="full-field">موعد انتهاء الاستثناء<input name="endDate" required></label>
+        <label class="full-field">التفاصيل والمبررات<textarea name="details" rows="5"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button class="btn btn-primary" type="submit">حفظ البيانات</button><button class="btn btn-ghost" type="button" id="cancelDialog">إلغاء</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="confirm-dialog">
+    <div class="confirm-content"><div class="confirm-symbol">!</div><h2>تأكيد حذف الموظف</h2><p id="confirmText">هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء إلا باستعادة نسخة احتياطية.</p><div class="dialog-actions"><button class="btn btn-danger" id="confirmDelete" type="button">نعم، احذف</button><button class="btn btn-ghost" id="cancelDelete" type="button">إلغاء</button></div></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
