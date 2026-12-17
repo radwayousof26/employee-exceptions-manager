@@ -9,6 +9,7 @@ const decisionForm = $('#decisionForm');
 const form = $('#employeeForm');
 let employees = [];
 let activeStatusFilter = "all";
+let activeStageFilter = "all";
 let openDetailsIds = new Set();
 let managementMode = false, editingId = null, deletingId = null, toastTimer = null, syncTimer = null, syncing = false;
 
@@ -48,8 +49,10 @@ function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function statusLabel(s){return s==='approved'?'مقبول':s==='rejected'?'مرفوض':s==='shift_modified'?'تعديل الشيفت':'قيد المراجعة';}
 function statusSymbol(s){return s==='approved'?'✓':s==='rejected'?'×':s==='shift_modified'?'↻':'◷';}
 function updateStats(){const c=employees.reduce((a,p)=>(a[p.status]=(a[p.status]||0)+1,a),{approved:0,rejected:0,pending:0,shift_modified:0});$('#totalCount').textContent=employees.length;$('#approvedCount').textContent=c.approved;$('#rejectedCount').textContent=c.rejected;$('#pendingCount').textContent=c.pending;$('#shiftModifiedCount').textContent=c.shift_modified;document.querySelectorAll('.stat-card[data-filter]').forEach(card=>{const active=card.dataset.filter===activeStatusFilter;card.classList.toggle('is-active',active);card.setAttribute('aria-pressed',String(active));});}
-function matchesFilters(p){return activeStatusFilter==='all'||p.status===activeStatusFilter;}
-function render(){updateStats();const filtered=employees.filter(matchesFilters);$('#resultCount').textContent=`عرض ${filtered.length} من ${employees.length} طلبًا`;$('#emptyState').hidden=filtered.length!==0;grid.hidden=filtered.length===0;grid.innerHTML=filtered.map(cardTemplate).join('');}
+function getStageParts(value){return String(value||'').split(/\\s*(?:[-–—,،;؛/|\\n]+)\\s*/u).map(stage=>stage.trim()).filter(Boolean);}
+function updateStageOptions(){const el=$('#stageFilter');if(!el)return;const stages=[...new Set(employees.flatMap(p=>getStageParts(p.stages)))].sort((a,b)=>a.localeCompare(b,'ar'));if(activeStageFilter!=='all'&&!stages.includes(activeStageFilter))activeStageFilter='all';el.innerHTML='<option value="all">كل المراحل الدراسية</option>'+stages.map(stage=>'<option value="'+escapeHTML(stage)+'">'+escapeHTML(stage)+'</option>').join('');el.value=activeStageFilter;}
+function matchesFilters(p){const statusMatches=activeStatusFilter==='all'||p.status===activeStatusFilter;const stageMatches=activeStageFilter==='all'||getStageParts(p.stages).includes(activeStageFilter);return statusMatches&&stageMatches;}
+function render(){updateStats();updateStageOptions();const filtered=employees.filter(matchesFilters);$('#resultCount').textContent=`عرض ${filtered.length} من ${employees.length} طلبًا`;$('#emptyState').hidden=filtered.length!==0;grid.hidden=filtered.length===0;grid.innerHTML=filtered.map(cardTemplate).join('');}
 function cardTemplate(p){const idx=employees.findIndex(x=>x.id===p.id),s=p.status;return `<article class="employee-card status-${s}" data-id="${escapeHTML(p.id)}">
 <div class="card-top"><div class="identity"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.4 2.7-5.2 6.5-5.2s6 1.8 6.5 5.2"/></svg></div><div><h3 class="employee-name">${escapeHTML(p.name)}</h3><p class="employee-subject">${escapeHTML(p.subject)}</p></div></div>
 <div class="identity-actions"><div class="order-controls"><button class="mini-btn" data-action="up" aria-label="تحريك لأعلى" ${idx===0?'disabled':''}>↑</button><button class="mini-btn" data-action="down" aria-label="تحريك لأسفل" ${idx===employees.length-1?'disabled':''}>↓</button></div><button class="user-details-btn" type="button" data-action="details" aria-expanded="${openDetailsIds.has(p.id)}">${openDetailsIds.has(p.id)?'إخفاء':'عرض'}</button></div></div>
@@ -79,7 +82,8 @@ form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fr
 $('#decisionText').addEventListener('input',()=>$('#decisionText').setCustomValidity(''));decisionForm.addEventListener('submit',saveDecision);$('#closeDecision').addEventListener('click',()=>decisionDialog.close());
 $('#confirmDelete').addEventListener('click',deleteEmployee);$('#cancelDelete').addEventListener('click',()=>{confirmDialog.close();deletingId=null;});
 $('#statsGrid').addEventListener('click',e=>{const card=e.target.closest('.stat-card[data-filter]');if(!card)return;activeStatusFilter=card.dataset.filter;render();});
-$('#clearFilters').addEventListener('click',()=>{activeStatusFilter='all';render();});
+$('#stageFilter').addEventListener('change',e=>{activeStageFilter=e.target.value;render();});
+$('#clearFilters').addEventListener('click',()=>{activeStatusFilter='all';activeStageFilter='all';render();});
 $('#exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'إدارة استثناءات الموظفين',version:1,exportedAt:new Date().toISOString(),employees},null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='employee-exceptions-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('تم تصدير النسخة الاحتياطية');});
 $('#importBtn').addEventListener('click',()=>$('#importFile').click());
 $('#importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),list=Array.isArray(parsed)?parsed:parsed.employees;if(!Array.isArray(list))throw new Error('لم يتم العثور على قائمة الموظفين داخل الملف.');if(!confirm('سيتم استبدال البيانات الحالية بـ '+list.length+' سجلًا. هل تريد المتابعة؟'))return;await apiCall('replace',{employees:list.map(normalizeEmployee)});await loadEmployees();showToast('تم استيراد '+employees.length+' سجلًا بنجاح');}catch(err){alert('تعذر استيراد الملف: '+err.message);}finally{e.target.value='';}});
