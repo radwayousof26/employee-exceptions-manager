@@ -23,3 +23,15 @@
 .decision-form textarea{width:100%;min-height:130px;resize:vertical;border:1px solid #dfe5ed;border-radius:10px;padding:12px;font:inherit;font-size:13px;line-height:1.8;color:var(--ink)}
 .decision-form textarea:focus{outline:3px solid rgba(245,200,75,.35);border-color:#e0ba48}
 .decision-form .dialog-actions{justify-content:center}
+
+.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat-shift-modified .stat-icon{background:#edf4ff;color:#3569ad}
+.stat-shift-modified strong{color:#3569ad}
+.decision-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shift-btn{background:#eef4ff;color:#3569ad;border-color:#c5d8f5}
+.employee-card.status-shift_modified .shift-btn{background:#3569ad;color:#fff;border-color:#3569ad}
+.status-pill.shift_modified{background:#edf4ff;color:#3569ad}
+.decision-note.shift_modified{background:#f0f5ff;border-color:#c5d8f5}
+.decision-note.shift_modified h4{color:#3569ad}
+@media(max-width:1150px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.decision-actions{grid-template-columns:1fr 1fr}.shift-btn{grid-column:1/-1}}
