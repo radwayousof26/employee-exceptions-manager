@@ -76,7 +76,7 @@ $('#managementToggle').addEventListener('click',toggleManagement);
 $('#addEmployeeBtn').addEventListener('click',()=>{if(managementMode)openEditor();});
 $('#closeDialog').addEventListener('click',closeEditor);$('#cancelDialog').addEventListener('click',closeEditor);
 form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),was=Boolean(editingId);if(editingId){const i=employees.findIndex(p=>p.id===editingId);if(i>=0)employees[i]={...employees[i],...data};}else employees.push({id:'emp-'+crypto.randomUUID(),...data,status:'pending',sort_order:employees.length+1});closeEditor();await persist();showToast(was?'تم حفظ تعديلات الموظف':'تمت إضافة الموظف بنجاح');});
-$('#decisionText').addEventListener('input',()=>$('#decisionText').setCustomValidity(''));decisionForm.addEventListener('submit',saveDecision);$('#cancelDecision').addEventListener('click',()=>decisionDialog.close());$('#closeDecision').addEventListener('click',()=>decisionDialog.close());
+$('#decisionText').addEventListener('input',()=>$('#decisionText').setCustomValidity(''));decisionForm.addEventListener('submit',saveDecision);$('#closeDecision').addEventListener('click',()=>decisionDialog.close());
 $('#confirmDelete').addEventListener('click',deleteEmployee);$('#cancelDelete').addEventListener('click',()=>{confirmDialog.close();deletingId=null;});
 ['searchInput','statusFilter','contractFilter','subjectFilter'].forEach(id=>$('#'+id).addEventListener(id==='searchInput'?'input':'change',render));
 $('#clearFilters').addEventListener('click',()=>{$('#searchInput').value='';$('#statusFilter').value=$('#contractFilter').value=$('#subjectFilter').value='all';render();});
