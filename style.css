@@ -35,3 +35,8 @@
 .decision-note.shift_modified h4{color:#3569ad}
 @media(max-width:1150px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.decision-actions{grid-template-columns:1fr 1fr}.shift-btn{grid-column:1/-1}}
+
+
+.stage-filter{display:flex;align-items:center;gap:10px;color:#53627b;font-size:13px;font-weight:800}
+.stage-filter select{min-width:230px}
+@media(max-width:760px){.stage-filter{width:100%;align-items:stretch;flex-direction:column;gap:5px}.stage-filter select{width:100%;min-width:0}.toolbar-controls>.btn{width:100%}}
