@@ -73,6 +73,22 @@
     </form>
   </dialog>
 
+  <dialog id="decisionDialog" class="confirm-dialog decision-dialog">
+    <form id="decisionForm" class="decision-form" method="dialog">
+      <div class="decision-form-header">
+        <div class="decision-form-symbol">✎</div>
+        <h2 id="decisionTitle">تأكيد القرار</h2>
+        <p id="decisionEmployee"></p>
+      </div>
+      <label for="decisionText">اكتب القرار ومبرراته</label>
+      <textarea id="decisionText" rows="5" maxlength="2000" placeholder="اكتب تفاصيل قرار القبول أو الرفض هنا..."></textarea>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" id="saveDecision" type="submit">حفظ القرار</button>
+        <button class="btn btn-ghost" id="closeDecision" type="button">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="confirmDialog" class="confirm-dialog">
     <div class="confirm-content"><div class="confirm-symbol">!</div><h2>تأكيد حذف الموظف</h2><p id="confirmText">هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء إلا باستعادة نسخة احتياطية.</p><div class="dialog-actions"><button class="btn btn-danger" id="confirmDelete" type="button">نعم، احذف</button><button class="btn btn-ghost" id="cancelDelete" type="button">إلغاء</button></div></div>
   </dialog>
