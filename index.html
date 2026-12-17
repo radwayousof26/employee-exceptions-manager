@@ -29,6 +29,7 @@
         <article class="stat-card stat-total"><div class="stat-icon">▤</div><div><span>إجمالي الطلبات</span><strong id="totalCount">12</strong></div><small>كل الطلبات المسجلة</small></article>
         <article class="stat-card stat-approved"><div class="stat-icon">✓</div><div><span>الطلبات المقبولة</span><strong id="approvedCount">0</strong></div><small>تمت الموافقة عليها</small></article>
         <article class="stat-card stat-rejected"><div class="stat-icon">×</div><div><span>الطلبات المرفوضة</span><strong id="rejectedCount">0</strong></div><small>تم رفضها</small></article>
+        <article class="stat-card stat-shift-modified"><div class="stat-icon">↻</div><div><span>تعديل الشيفت</span><strong id="shiftModifiedCount">0</strong></div><small>طلبات تم تعديل شيفتها</small></article>
         <article class="stat-card stat-pending"><div class="stat-icon">◷</div><div><span>قيد المراجعة</span><strong id="pendingCount">12</strong></div><small>تنتظر اتخاذ القرار</small></article>
       </section>
 
@@ -36,7 +37,7 @@
         <div class="section-heading"><div><p class="eyebrow">سجل الطلبات</p><h2>طلبات الاستثناء</h2></div><div class="result-count" id="resultCount">عرض 12 من 12 طلبًا</div></div>
         <div class="toolbar-controls">
           <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="ابحث باسم الموظف أو المادة..." autocomplete="off"></label>
-          <select id="statusFilter" aria-label="تصفية حسب الحالة"><option value="all">جميع الطلبات</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option><option value="pending">قيد المراجعة</option></select>
+          <select id="statusFilter" aria-label="تصفية حسب الحالة"><option value="all">جميع الطلبات</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option><option value="shift_modified">تعديل الشيفت</option><option value="pending">قيد المراجعة</option></select>
           <select id="contractFilter" aria-label="تصفية حسب نوع العقد"><option value="all">كل أنواع العقود</option><option value="Full Time">Full Time</option><option value="Part Time">Part Time</option></select>
           <select id="subjectFilter" aria-label="تصفية حسب المادة"><option value="all">كل المواد</option></select>
           <button class="btn btn-primary management-only" id="addEmployeeBtn" type="button">＋ إضافة موظف</button>
@@ -80,8 +81,8 @@
         <h2 id="decisionTitle">تأكيد القرار</h2>
         <p id="decisionEmployee"></p>
       </div>
-      <label for="decisionText">اكتب القرار ومبرراته</label>
-      <textarea id="decisionText" rows="5" maxlength="2000" required placeholder="اكتب تفاصيل قرار القبول أو الرفض هنا..."></textarea>
+      <label id="decisionTextLabel" for="decisionText">اكتب القرار ومبرراته</label>
+      <textarea id="decisionText" rows="5" maxlength="2000" required placeholder="اكتب تفاصيل القرار هنا..."></textarea>
       <div class="dialog-actions">
         <button class="btn btn-primary" id="saveDecision" type="submit">حفظ القرار</button>
         <button class="btn btn-ghost" id="closeDecision" type="button">إلغاء</button>
