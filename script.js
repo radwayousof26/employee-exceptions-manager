@@ -4,6 +4,8 @@ const $ = (s, root=document) => root.querySelector(s);
 const grid = $('#employeeGrid');
 const employeeDialog = $('#employeeDialog');
 const confirmDialog = $('#confirmDialog');
+const decisionDialog = $('#decisionDialog');
+const decisionForm = $('#decisionForm');
 const form = $('#employeeForm');
 let employees = [];
 let managementMode = false, editingId = null, deletingId = null, toastTimer = null, syncTimer = null, syncing = false;
@@ -23,7 +25,7 @@ function normalizeEmployee(p,i=0){return {
   id:String(p.id || 'emp-'+crypto.randomUUID()), name:String(p.name||''), subject:String(p.subject||''),
   contract:p.contract==='Part Time'?'Part Time':'Full Time', stages:String(p.stages||''),
   situation:String(p.situation||''), request:String(p.request||''), shift:String(p.shift||''),
-  endDate:String(p.end_date ?? p.endDate ?? 'لا يوجد'), details:String(p.details||''),
+  endDate:String(p.end_date ?? p.endDate ?? 'لا يوجد'), details:String(p.details||''), decisionNote:String(p.decision_note ?? p.decisionNote ?? ''),
   status:['pending','approved','rejected'].includes(p.status)?p.status:'pending',
   sort_order:Number(p.sort_order ?? i+1)
 };}
@@ -35,7 +37,7 @@ async function loadEmployees(showError=true){
 }
 async function persist(){
   try{
-    const rows=employees.map((p,i)=>({...p,end_date:p.endDate,sort_order:i+1}));
+    const rows=employees.map((p,i)=>({...p,end_date:p.endDate,decision_note:p.decisionNote||'',sort_order:i+1}));
     await apiCall('upsert',{employees:rows});
     employees=rows.map(normalizeEmployee); render();
   }catch(e){console.error(e);showToast('لم يتم الحفظ: '+e.message);await loadEmployees(false);}
@@ -55,10 +57,12 @@ function cardTemplate(p){const idx=employees.findIndex(x=>x.id===p.id),s=p.statu
 <div class="request-item"><b>الحالة</b><p>${escapeHTML(p.situation)}</p></div><div class="request-item"><b>الإذن المطلوب</b><p>${escapeHTML(p.request)}</p></div><div class="request-item"><b>موعد الشيفت</b><p>${escapeHTML(p.shift)}</p></div><div class="request-item"><b>انتهاء الاستثناء</b><p>${escapeHTML(p.endDate)}</p></div></div></section>
 <div class="status-line"><span class="status-pill ${s}"><span class="status-symbol">${statusSymbol(s)}</span>${statusLabel(s)}</span>${s==='approved'?'<span style="color:var(--green)">✓ تم القبول</span>':s==='rejected'?'<span style="color:var(--red)">× تم الرفض</span>':''}</div>
 <div class="decision-actions"><button class="decision-btn accept-btn" data-action="approve" type="button">✓ قبول الطلب</button><button class="decision-btn reject-btn" data-action="reject" type="button">× رفض الطلب</button></div>
+${p.decisionNote?`<section class="decision-note ${s}"><h4>${s==='approved'?'قرار القبول':s==='rejected'?'قرار الرفض':'ملاحظة القرار'}</h4><p>${escapeHTML(p.decisionNote)}</p></section>`:''}
 <section class="details-panel" hidden><h4 class="details-heading">التفاصيل والمبررات</h4><p class="details-text">${escapeHTML(p.details)||'لا توجد تفاصيل إضافية.'}</p></section>
 <div class="card-footer-tools"><button class="tool-btn" data-action="edit" type="button">✎ تعديل البيانات</button><button class="tool-btn delete" data-action="delete" type="button">⌫ حذف الموظف</button></div></article>`;}
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);}
-async function setStatus(id,status){const p=employees.find(x=>x.id===id);if(!p)return;p.status=status;await persist();showToast('تم تحديث حالة طلب '+p.name+' إلى: '+statusLabel(status));}
+function openDecisionDialog(id,status){const p=employees.find(x=>x.id===id);if(!p)return;decisionForm.dataset.employeeId=id;decisionForm.dataset.status=status;$('#decisionTitle').textContent=status==='approved'?'تأكيد قبول الطلب':'تأكيد رفض الطلب';$('#decisionEmployee').textContent='الموظف: '+p.name;$('#decisionText').value=p.decisionNote||'';decisionDialog.showModal();}
+async function saveDecision(event){event.preventDefault();const id=decisionForm.dataset.employeeId,status=decisionForm.dataset.status,p=employees.find(x=>x.id===id);if(!p)return;p.status=status;p.decisionNote=$('#decisionText').value.trim();const save=$('#saveDecision');save.disabled=true;try{await persist();decisionDialog.close();showToast('تم حفظ قرار '+statusLabel(status)+' للموظف '+p.name);}finally{save.disabled=false;}}
 function toggleDetails(card,b){const panel=$('.details-panel',card),opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?'إخفاء':'عرض';b.setAttribute('aria-expanded',String(opening));}
 function toggleManagement(){managementMode=!managementMode;document.body.classList.toggle('management-mode',managementMode);$('#managementToggle').innerHTML=managementMode?'✓ إنهاء الإدارة':'<span class="btn-icon">⚙</span> وضع الإدارة';$('#managementNote').hidden=!managementMode;render();showToast(managementMode?'تم تفعيل وضع الإدارة':'تم إنهاء وضع الإدارة');}
 function openEditor(p=null){editingId=p?p.id:null;$('#dialogTitle').textContent=p?'تعديل بيانات الموظف':'إضافة موظف جديد';form.reset();['name','subject','contract','stages','situation','request','shift','endDate','details'].forEach(k=>form.elements[k].value=p?.[k]??(k==='contract'?'Full Time':''));employeeDialog.showModal();}
@@ -66,11 +70,12 @@ function closeEditor(){employeeDialog.close();editingId=null;}
 async function moveEmployee(id,d){const i=employees.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=employees.length)return;[employees[i],employees[j]]=[employees[j],employees[i]];await persist();}
 function askDelete(p){deletingId=p.id;$('#confirmText').textContent='هل أنت متأكد من حذف الموظف '+p.name+'؟';confirmDialog.showModal();}
 async function deleteEmployee(){if(!deletingId)return;const p=employees.find(x=>x.id===deletingId);try{await apiCall('delete',{id:deletingId});employees=employees.filter(x=>x.id!==deletingId);render();confirmDialog.close();showToast('تم حذف '+(p?.name||'الموظف'));}catch(e){showToast(e.message);}deletingId=null;}
-grid.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const card=b.closest('.employee-card'),p=employees.find(x=>x.id===card?.dataset.id);if(!p)return;switch(b.dataset.action){case'details':toggleDetails(card,b);break;case'approve':await setStatus(p.id,'approved');break;case'reject':await setStatus(p.id,'rejected');break;case'edit':if(managementMode)openEditor(p);break;case'delete':if(managementMode)askDelete(p);break;case'up':if(managementMode)await moveEmployee(p.id,-1);break;case'down':if(managementMode)await moveEmployee(p.id,1);break;}});
+grid.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const card=b.closest('.employee-card'),p=employees.find(x=>x.id===card?.dataset.id);if(!p)return;switch(b.dataset.action){case'details':toggleDetails(card,b);break;case'approve':openDecisionDialog(p.id,'approved');break;case'reject':openDecisionDialog(p.id,'rejected');break;case'edit':if(managementMode)openEditor(p);break;case'delete':if(managementMode)askDelete(p);break;case'up':if(managementMode)await moveEmployee(p.id,-1);break;case'down':if(managementMode)await moveEmployee(p.id,1);break;}});
 $('#managementToggle').addEventListener('click',toggleManagement);
 $('#addEmployeeBtn').addEventListener('click',()=>{if(managementMode)openEditor();});
 $('#closeDialog').addEventListener('click',closeEditor);$('#cancelDialog').addEventListener('click',closeEditor);
 form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),was=Boolean(editingId);if(editingId){const i=employees.findIndex(p=>p.id===editingId);if(i>=0)employees[i]={...employees[i],...data};}else employees.push({id:'emp-'+crypto.randomUUID(),...data,status:'pending',sort_order:employees.length+1});closeEditor();await persist();showToast(was?'تم حفظ تعديلات الموظف':'تمت إضافة الموظف بنجاح');});
+decisionForm.addEventListener('submit',saveDecision);$('#cancelDecision').addEventListener('click',()=>decisionDialog.close());$('#closeDecision').addEventListener('click',()=>decisionDialog.close());
 $('#confirmDelete').addEventListener('click',deleteEmployee);$('#cancelDelete').addEventListener('click',()=>{confirmDialog.close();deletingId=null;});
 ['searchInput','statusFilter','contractFilter','subjectFilter'].forEach(id=>$('#'+id).addEventListener(id==='searchInput'?'input':'change',render));
 $('#clearFilters').addEventListener('click',()=>{$('#searchInput').value='';$('#statusFilter').value=$('#contractFilter').value=$('#subjectFilter').value='all';render();});
