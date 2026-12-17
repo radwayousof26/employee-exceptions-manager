@@ -6,3 +6,20 @@
 @media(min-width:761px) and (max-width:970px){.employee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.header-actions{gap:9px}.local-indicator{display:none}}
 
 .login-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#101d36,#1b2b4a);display:grid;place-items:center;padding:20px}.login-screen[hidden]{display:none}.login-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:34px;box-shadow:0 25px 70px #07132680;display:flex;flex-direction:column;gap:12px;text-align:right}.login-card .brand-mark{display:grid;place-items:center;color:#101d36;font-size:32px;font-weight:900}.login-card .eyebrow{color:#a17a1a;margin-top:8px}.login-card h2{color:#101d36;margin:0;font-size:24px}.login-card>p:not(.eyebrow):not(.login-error){margin:0;color:#748096;font-size:13px}.login-card label{font-weight:800;font-size:13px;color:#46536a;margin-top:10px}.login-card input{height:48px;border:1px solid #dce2eb;border-radius:11px;padding:0 13px;font:inherit;direction:ltr;text-align:center;letter-spacing:3px}.login-card .btn{margin-top:8px;min-height:46px}.login-error{color:#c83d4b;font-size:12px;min-height:18px;margin:0}.login-screen[hidden]+.app-shell{display:block}
+
+.decision-note{margin:0 14px 14px;padding:12px 14px;border-radius:11px;border:1px solid #dce5ee;background:#f7f9fc}
+.decision-note.approved{background:#eff9f3;border-color:#b9e4ca}
+.decision-note.rejected{background:#fff2f3;border-color:#f0c3c8}
+.decision-note h4{margin:0 0 5px;color:#24344f;font-size:12px;font-weight:900}
+.decision-note.approved h4{color:#167b4c}.decision-note.rejected h4{color:#bf4050}
+.decision-note p{margin:0;color:#53627b;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.decision-dialog{width:min(520px,calc(100% - 28px));padding:0}
+.decision-form{padding:25px}
+.decision-form-header{text-align:center;margin-bottom:18px}
+.decision-form-symbol{width:46px;height:46px;border-radius:14px;background:var(--gold-soft);color:#98701a;display:grid;place-items:center;margin:0 auto 10px;font-size:22px}
+.decision-form h2{margin:0;color:var(--navy);font-size:20px}
+.decision-form-header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.decision-form label{display:block;margin:0 0 7px;color:#53627b;font-size:13px;font-weight:800}
+.decision-form textarea{width:100%;min-height:130px;resize:vertical;border:1px solid #dfe5ed;border-radius:10px;padding:12px;font:inherit;font-size:13px;line-height:1.8;color:var(--ink)}
+.decision-form textarea:focus{outline:3px solid rgba(245,200,75,.35);border-color:#e0ba48}
+.decision-form .dialog-actions{justify-content:center}
