@@ -31,9 +31,9 @@ function normalizeEmployee(p,i=0){return {
   sort_order:Number(p.sort_order ?? i+1)
 };}
 async function loadEmployees(showError=true){
-  if(syncing)return; syncing=true;
-  try{const result=await apiCall('list');employees=(result.employees||[]).map(normalizeEmployee);render();}
-  catch(e){if(showError){console.error(e);showToast(e.message);}}
+  if(syncing)return false; syncing=true;
+  try{const result=await apiCall('list');employees=(result.employees||[]).map(normalizeEmployee);render();return true;}
+  catch(e){if(showError){console.error(e);showToast(e.message);}return false;}
   finally{syncing=false;}
 }
 async function persist(){
@@ -83,7 +83,7 @@ $('#clearFilters').addEventListener('click',()=>{$('#searchInput').value='';$('#
 $('#exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'إدارة استثناءات الموظفين',version:1,exportedAt:new Date().toISOString(),employees},null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='employee-exceptions-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('تم تصدير النسخة الاحتياطية');});
 $('#importBtn').addEventListener('click',()=>$('#importFile').click());
 $('#importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),list=Array.isArray(parsed)?parsed:parsed.employees;if(!Array.isArray(list))throw new Error('لم يتم العثور على قائمة الموظفين داخل الملف.');if(!confirm('سيتم استبدال البيانات الحالية بـ '+list.length+' سجلًا. هل تريد المتابعة؟'))return;await apiCall('replace',{employees:list.map(normalizeEmployee)});await loadEmployees();showToast('تم استيراد '+employees.length+' سجلًا بنجاح');}catch(err){alert('تعذر استيراد الملف: '+err.message);}finally{e.target.value='';}});
-async function login(){const input=$('#accessCode'),btn=$('#loginButton'),error=$('#loginError');btn.disabled=true;error.textContent='';try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',code:input.value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'تعذر تسجيل الدخول');sessionStorage.setItem('employeeExceptionsToken',data.token);$('#loginScreen').hidden=true;document.body.classList.remove('locked');await loadEmployees();startSync();}catch(e){error.textContent=e.message;input.select();}finally{btn.disabled=false;}}
+async function login(){const input=$('#accessCode'),btn=$('#loginButton'),error=$('#loginError');btn.disabled=true;error.textContent='';try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',code:input.value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'تعذر تسجيل الدخول');sessionStorage.setItem('employeeExceptionsToken',data.token);const loaded=await loadEmployees(false);if(!loaded){sessionStorage.removeItem('employeeExceptionsToken');throw new Error('تم قبول رمز الدخول، لكن تعذر تحميل البيانات. حاول مرة أخرى.');}$('#loginScreen').hidden=true;document.body.classList.remove('locked');startSync();}catch(e){error.textContent=e.message;input.select();}finally{btn.disabled=false;}}
 function startSync(){clearInterval(syncTimer);syncTimer=setInterval(()=>loadEmployees(false),10000);}
 $('#loginForm').addEventListener('submit',e=>{e.preventDefault();login();});
-(async()=>{if(token()){try{await loadEmployees();$('#loginScreen').hidden=true;document.body.classList.remove('locked');startSync();}catch{sessionStorage.removeItem('employeeExceptionsToken');}}})();
+(async()=>{if(token()){const loaded=await loadEmployees(false);if(loaded){$('#loginScreen').hidden=true;document.body.classList.remove('locked');startSync();}else{sessionStorage.removeItem('employeeExceptionsToken');$('#loginScreen').hidden=false;document.body.classList.add('locked');}}})();
