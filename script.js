@@ -39,8 +39,8 @@ async function persist(){
   try{
     const rows=employees.map((p,i)=>({...p,end_date:p.endDate,decision_note:p.decisionNote||'',sort_order:i+1}));
     await apiCall('upsert',{employees:rows});
-    employees=rows.map(normalizeEmployee); render();
-  }catch(e){console.error(e);showToast('لم يتم الحفظ: '+e.message);await loadEmployees(false);}
+    employees=rows.map(normalizeEmployee); render(); return true;
+  }catch(e){console.error(e);showToast('لم يتم الحفظ: '+e.message);await loadEmployees(false);return false;}
 }
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function statusLabel(s){return s==='approved'?'مقبول':s==='rejected'?'مرفوض':'قيد المراجعة';}
@@ -62,7 +62,7 @@ ${p.decisionNote?`<section class="decision-note ${s}"><h4>${s==='approved'?'قر
 <div class="card-footer-tools"><button class="tool-btn" data-action="edit" type="button">✎ تعديل البيانات</button><button class="tool-btn delete" data-action="delete" type="button">⌫ حذف الموظف</button></div></article>`;}
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);}
 function openDecisionDialog(id,status){const p=employees.find(x=>x.id===id);if(!p)return;decisionForm.dataset.employeeId=id;decisionForm.dataset.status=status;$('#decisionTitle').textContent=status==='approved'?'تأكيد قبول الطلب':'تأكيد رفض الطلب';$('#decisionEmployee').textContent='الموظف: '+p.name;$('#decisionText').value=p.decisionNote||'';decisionDialog.showModal();}
-async function saveDecision(event){event.preventDefault();const id=decisionForm.dataset.employeeId,status=decisionForm.dataset.status,p=employees.find(x=>x.id===id);if(!p)return;p.status=status;p.decisionNote=$('#decisionText').value.trim();const save=$('#saveDecision');save.disabled=true;try{await persist();decisionDialog.close();showToast('تم حفظ قرار '+statusLabel(status)+' للموظف '+p.name);}finally{save.disabled=false;}}
+async function saveDecision(event){event.preventDefault();const id=decisionForm.dataset.employeeId,status=decisionForm.dataset.status,p=employees.find(x=>x.id===id);if(!p)return;const field=$('#decisionText'),note=field.value.trim();if(!note){field.setCustomValidity('اكتب نص القرار قبل الحفظ.');field.reportValidity();return;}field.setCustomValidity('');p.status=status;p.decisionNote=note;const save=$('#saveDecision');save.disabled=true;try{const saved=await persist();if(saved){decisionDialog.close();showToast('تم حفظ قرار '+statusLabel(status)+' للموظف '+p.name);}}finally{save.disabled=false;}}
 function toggleDetails(card,b){const panel=$('.details-panel',card),opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?'إخفاء':'عرض';b.setAttribute('aria-expanded',String(opening));}
 function toggleManagement(){managementMode=!managementMode;document.body.classList.toggle('management-mode',managementMode);$('#managementToggle').innerHTML=managementMode?'✓ إنهاء الإدارة':'<span class="btn-icon">⚙</span> وضع الإدارة';$('#managementNote').hidden=!managementMode;render();showToast(managementMode?'تم تفعيل وضع الإدارة':'تم إنهاء وضع الإدارة');}
 function openEditor(p=null){editingId=p?p.id:null;$('#dialogTitle').textContent=p?'تعديل بيانات الموظف':'إضافة موظف جديد';form.reset();['name','subject','contract','stages','situation','request','shift','endDate','details'].forEach(k=>form.elements[k].value=p?.[k]??(k==='contract'?'Full Time':''));employeeDialog.showModal();}
@@ -75,7 +75,7 @@ $('#managementToggle').addEventListener('click',toggleManagement);
 $('#addEmployeeBtn').addEventListener('click',()=>{if(managementMode)openEditor();});
 $('#closeDialog').addEventListener('click',closeEditor);$('#cancelDialog').addEventListener('click',closeEditor);
 form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),was=Boolean(editingId);if(editingId){const i=employees.findIndex(p=>p.id===editingId);if(i>=0)employees[i]={...employees[i],...data};}else employees.push({id:'emp-'+crypto.randomUUID(),...data,status:'pending',sort_order:employees.length+1});closeEditor();await persist();showToast(was?'تم حفظ تعديلات الموظف':'تمت إضافة الموظف بنجاح');});
-decisionForm.addEventListener('submit',saveDecision);$('#cancelDecision').addEventListener('click',()=>decisionDialog.close());$('#closeDecision').addEventListener('click',()=>decisionDialog.close());
+$('#decisionText').addEventListener('input',()=>$('#decisionText').setCustomValidity(''));decisionForm.addEventListener('submit',saveDecision);$('#cancelDecision').addEventListener('click',()=>decisionDialog.close());$('#closeDecision').addEventListener('click',()=>decisionDialog.close());
 $('#confirmDelete').addEventListener('click',deleteEmployee);$('#cancelDelete').addEventListener('click',()=>{confirmDialog.close();deletingId=null;});
 ['searchInput','statusFilter','contractFilter','subjectFilter'].forEach(id=>$('#'+id).addEventListener(id==='searchInput'?'input':'change',render));
 $('#clearFilters').addEventListener('click',()=>{$('#searchInput').value='';$('#statusFilter').value=$('#contractFilter').value=$('#subjectFilter').value='all';render();});
